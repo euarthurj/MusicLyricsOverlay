@@ -198,7 +198,11 @@ public partial class MainWindow : Window
         var clean = System.Text.RegularExpressions.Regex.Replace(title, @"\s+e mais \d+ páginas.*$", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         clean = System.Text.RegularExpressions.Regex.Replace(clean, @"\s+-\s+Pessoal\s+—\s+Microsoft Edge.*$", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         clean = System.Text.RegularExpressions.Regex.Replace(clean, @"\s+-\s+Microsoft Edge.*$", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-        return clean.Replace(" - YouTube", "", StringComparison.OrdinalIgnoreCase).Replace(" | Spotify", "", StringComparison.OrdinalIgnoreCase).Trim();
+        clean = clean.Replace(" - YouTube", "", StringComparison.OrdinalIgnoreCase).Replace(" | Spotify", "", StringComparison.OrdinalIgnoreCase).Trim();
+        // YouTube frequently appends the channel after a pipe, e.g. "| Napalm Records".
+        if (clean.Contains("YouTube", StringComparison.OrdinalIgnoreCase)) clean = clean.Split(" | ", 2, StringSplitOptions.TrimEntries)[0];
+        else if (clean.Contains(" | ", StringComparison.Ordinal)) clean = clean.Split(" | ", 2, StringSplitOptions.TrimEntries)[0];
+        return clean.Trim();
     }
 
     private sealed record LyricsData(string? PlainText, List<SyncedLine> Lines);
