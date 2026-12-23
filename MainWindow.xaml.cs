@@ -25,6 +25,7 @@ public partial class MainWindow : Window
     private List<TextBlock> lineControls = [];
     private DateTime lyricsStartedAt;
     private int currentLine = -1;
+    private bool autoFollow = true;
 
     public MainWindow()
     {
@@ -59,6 +60,9 @@ public partial class MainWindow : Window
         syncedLines = data?.Lines ?? [];
         currentLine = -1;
         lyricsStartedAt = DateTime.UtcNow;
+        autoFollow = true;
+        FollowButton.Content = "⏸";
+        FollowButton.ToolTip = "Pausar acompanhamento automático";
 
         if (data == null)
         {
@@ -87,7 +91,7 @@ public partial class MainWindow : Window
 
     private void UpdateKaraoke()
     {
-        if (syncedLines.Count == 0 || lineControls.Count == 0) return;
+        if (!autoFollow || syncedLines.Count == 0 || lineControls.Count == 0) return;
         var elapsed = (DateTime.UtcNow - lyricsStartedAt).TotalSeconds;
         var next = -1;
         for (var i = 0; i < syncedLines.Count; i++) if (syncedLines[i].Seconds <= elapsed) next = i;
@@ -115,6 +119,15 @@ public partial class MainWindow : Window
         currentLine = -1;
         StatusText.Text = "Sincronização reiniciada";
         UpdateKaraoke();
+    }
+
+    private void FollowClick(object sender, RoutedEventArgs e)
+    {
+        autoFollow = !autoFollow;
+        FollowButton.Content = autoFollow ? "⏸" : "▶";
+        FollowButton.ToolTip = autoFollow ? "Pausar acompanhamento automático" : "Retomar acompanhamento automático";
+        StatusText.Text = autoFollow ? "Karaokê ativo • ↻ reinicia a sincronização" : "Acompanhamento pausado • navegação manual";
+        if (autoFollow) UpdateKaraoke();
     }
 
     private string? FindMusicWindowTitle()
@@ -208,5 +221,6 @@ public partial class MainWindow : Window
     private sealed record LyricsData(string? PlainText, List<SyncedLine> Lines);
     private sealed record SyncedLine(double Seconds, string Text);
     private void DragWindow(object sender, MouseButtonEventArgs e) { if (e.LeftButton == MouseButtonState.Pressed) DragMove(); }
+    private void MinimizeClick(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void CloseClick(object sender, RoutedEventArgs e) => Close();
 }
